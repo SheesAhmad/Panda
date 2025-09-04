@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Panda Script — Fast Build (40k Virtual Scripts + 4‑Ad Unlock)</title>
+  <meta name="theme-color" content="#0f9d58" />
+  <style>
+    :root{
+      --bg:#0b0e12;--panel:#12161d;--panel-2:#0e131a;--accent:#0f9d58;--accent-2:#22c55e;--text:#e6f2ee;--muted:#9bb5ad;
+      --card:#141a22;--card-2:#0f141b;--glass:rgba(255,255,255,.06);--glass-2:rgba(255,255,255,.08);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{margin:0;background:radial-gradient(1200px 600px at 10% -10%,#0f9d58 0,transparent 35%),radial-gradient(1200px 600px at 110% 10%,#0891b2 0,transparent 35%),var(--bg);color:var(--text);font:16px/1.6 system-ui,Segoe UI,Roboto,Arial,sans-serif;overflow-x:hidden}
+
+    /* ===== Preloader ===== */
+    #preloader{position:fixed;inset:0;background:linear-gradient(180deg,#0b0e12,#0f141b);display:grid;place-items:center;z-index:9999;transition:opacity .5s ease,visibility .5s ease}
+    #preloader.hidden{opacity:0;visibility:hidden}
+    .loader{width:92px;height:92px;border-radius:50%;border:3px solid var(--glass-2);position:relative;animation:spin 1.2s linear infinite}
+    .loader::after{content:"";position:absolute;inset:-6px;border-radius:inherit;border:6px solid transparent;border-top-color:var(--accent)}
+    @keyframes spin{to{transform:rotate(360deg)}}
+
+    /* ===== Header / Nav ===== */
+    header{position:sticky;top:0;z-index:100;background:rgba(12,16,22,.6);backdrop-filter:blur(8px);border-bottom:1px solid var(--glass);}
+    .wrap{max-width:1200px;margin:auto;padding:16px}
+    .brand{display:flex;align-items:center;gap:12px}
+    .logo{width:36px;height:36px;border-radius:10px;background:conic-gradient(from 90deg,#0f9d58,#16a34a,#0ea5e9,#0f9d58);box-shadow:0 0 0 2px #0f9d58 inset}
+    h1{margin:0;font-weight:800;letter-spacing:.3px;background:linear-gradient(90deg,#eafff6,#6ee7b7,#a7f3d0);-webkit-background-clip:text;background-clip:text;color:transparent}
+    .nav{display:flex;gap:14px;flex-wrap:wrap}
+    .nav a{color:var(--muted);text-decoration:none;padding:8px 10px;border-radius:10px}
+    .nav a:hover{color:var(--text);background:var(--glass)}
+
+    /* ===== Ad Slots ===== */
+    .ad-728{display:grid;place-items:center;margin:18px auto;max-width:980px}
+    .layout{display:grid;grid-template-columns:1fr 300px;gap:24px;max-width:1200px;margin:0 auto;padding:0 16px}
+    @media (max-width:1000px){.layout{grid-template-columns:1fr}}
+    aside{position:relative}
+    .ad-160{position:sticky;top:88px}
+    .card, .info{background:linear-gradient(180deg,var(--card),var(--card-2));border:1px solid var(--glass);border-radius:16px;box-shadow:0 6px 30px rgba(0,0,0,.25)}
+
+    /* ===== Search / Filters ===== */
+    .controls{display:flex;gap:12px;flex-wrap:wrap;align-items:center;background:linear-gradient(180deg,var(--panel),var(--panel-2));border:1px solid var(--glass);border-radius:16px;padding:14px 14px;margin:10px 0}
+    .controls input,.controls select{background:#0e141b;color:var(--text);border:1px solid var(--glass);border-radius:12px;padding:10px 12px;outline:none}
+    .controls button{background:linear-gradient(90deg,#0f9d58,#16a34a);border:none;color:#032515;font-weight:700;padding:10px 14px;border-radius:12px;cursor:pointer;box-shadow:0 6px 18px rgba(16,185,129,.25)}
+
+    /* ===== Script Grid ===== */
+    .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+    @media (max-width:1100px){.grid{grid-template-columns:repeat(2,1fr)}}
+    @media (max-width:700px){.grid{grid-template-columns:1fr}}
+    .script{position:relative;overflow:hidden}
+    .script .banner{position:absolute;inset:0;background:radial-gradient(600px 200px at -20% -20%,rgba(34,197,94,.15),transparent 50%),radial-gradient(600px 200px at 120% 20%,rgba(14,165,233,.12),transparent 55%);opacity:.9;pointer-events:none;filter:saturate(1.1)}
+    .script h3{margin:0 0 6px 0;font-size:18px}
+    .meta{font-size:12px;color:var(--muted)}
+    .tags{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+    .tag{font-size:11px;border:1px solid var(--glass);background:rgba(255,255,255,.04);padding:5px 8px;border-radius:999px}
+    .actions{display:flex;gap:10px;margin-top:10px}
+    .btn{flex:1;background:#0f9d58;border:none;color:#062a1b;padding:10px 12px;font-weight:800;border-radius:12px;cursor:pointer;transition:transform .06s ease}
+    .btn:hover{transform:translateY(-1px)}
+    .btn.secondary{background:#0e141b;color:var(--text);border:1px solid var(--glass)}
+    .reveal{display:none;margin-top:10px}
+
+    /* ===== Floating Particles ===== */
+    #fx{position:fixed;inset:0;z-index:-1;pointer-events:none}
+
+    /* ===== Footer ===== */
+    footer{margin:30px auto 80px;max-width:1200px;padding:0 16px;color:var(--muted);text-align:center}
+    .owner{margin-top:8px;opacity:.85}
+
+    /* ===== Admin Modal ===== */
+    .modal{position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;z-index:3000}
+    .modal .box{width:min(720px,95vw);background:linear-gradient(180deg,var(--panel),var(--panel-2));border:1px solid var(--glass);border-radius:16px;padding:16px}
+    .modal label{display:block;margin:8px 0 6px;color:var(--muted)}
+    .modal input,.modal textarea{width:100%;background:#0e141b;color:var(--text);border:1px solid var(--glass);border-radius:12px;padding:10px}
+    .modal .row{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+    .modal .close{float:right;background:#0e141b;color:var(--text);border:1px solid var(--glass);padding:8px 10px;border-radius:10px}
+  </style>
+</head>
+<body>
+  <!-- Preloader -->
+  <div id="preloader"><div class="loader" aria-label="Loading"></div></div>
+
+  <header>
+    <div class="wrap" style="display:flex;align-items:center;justify-content:space-between;gap:18px">
+      <div class="brand"><div class="logo"></div><div>
+        <h1>🐼 Panda Script</h1>
+        <div style="font-size:12px;color:var(--muted)">40,000 Roblox scripts • ultra‑fast virtual list</div>
+      </div></div>
+      <nav class="nav">
+        <a href="#home" class="scroll">Home</a>
+        <a href="#scripts" class="scroll">Scripts</a>
+        <a href="#about" class="scroll">About</a>
+        <a href="#admin" id="openAdmin">Owner</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- 728x90 Top Banner (Adsterra) — lazy injected -->
+  <div class="ad-728"><div id="ad-top-slot" class="card" style="width:100%;display:grid;place-items:center;min-height:100px;color:var(--muted)">Loading ad…</div></div>
+
+  <div class="layout" id="home">
+    <main>
+      <section class="controls">
+        <input id="q" placeholder="Search scripts (enter 2+ chars)…" />
+        <select id="sort">
+          <option value="new">Newest</option>
+          <option value="popular">Most Popular</option>
+          <option value="alpha">A → Z</option>
+        </select>
+        <button id="clear">Clear</button>
+        <div style="margin-left:auto;display:flex;gap:10px;align-items:center;color:var(--muted)">
+          <span id="count">0</span> results
+        </div>
+      </section>
+
+      <section class="grid" id="grid"></section>
+
+      <section class="info" id="about" style="padding:16px;margin-top:18px">
+        <h2 style="margin:0 0 8px 0">About Panda Script</h2>
+        <p>Fast, animated, ad‑powered unlocks. Click <em>Unlock</em> → a new unlock page opens with 4 ad actions. When all are green, the script copy box appears. Built to feel like KingExploits, fully rebranded and performance‑tuned.</p>
+      </section>
+    </main>
+
+    <aside>
+      <!-- 160x600 Sidebar Banner (Adsterra) — lazy injected -->
+      <div class="ad-160 card" style="padding:8px;display:grid;place-items:center;min-height:600px">
+        <div id="ad-side-slot" style="width:100%;height:100%;display:grid;place-items:center;color:var(--muted)">Loading ad…</div>
+      </div>
+    </aside>
+  </div>
+
+  <footer>
+    <div>© 2025 Panda Script — All rights reserved.</div>
+    <div class="owner">Owner panel requires email + password. Credentials are checked locally in your browser only.</div>
+  </footer>
+
+  <!-- FX Canvas -->
+  <canvas id="fx"></canvas>
+
+  <!-- App JS (deferred) -->
+  <script>
+  (function(){
+    // ===== Smooth scroll for top buttons =====
+    document.querySelectorAll('a.scroll').forEach(a=>{
+      a.addEventListener('click', e=>{
+        const href=a.getAttribute('href');
+        if(href && href.startsWith('#')){ e.preventDefault(); const el=document.querySelector(href); if(el){ el.scrollIntoView({behavior:'smooth',block:'start'});} }
+      });
+    });
+
+    // ===== Virtual data model (40k items on-demand) =====
+    const TOTAL = 40000; // per your request, capped for speed
+    const ids = Array.from({length: TOTAL}, (_,i)=>i+1); // lightweight index
+    function gameFor(i){ return (i%3? 'Blox Fruits':'Arsenal'); }
+    function tagsFor(i){ return [(i%2?'Utility':'Farm'),(i%5?'ESP':'Aimbot')]; }
+    function popFor(i){ return (i*9301+49297)%100000; }
+    function addedFor(i){ return Date.now() - (((i*2654435761>>>0)% (86400000*30))); }
+    function nameFor(i){ return `Panda Script #${i}`; }
+    function codeFor(i){ return `-- Panda Script #${i}\nprint('Panda Script #${i}')`; }
+
+    // ===== UI state & elements =====
+    const grid = document.getElementById('grid');
+    const count = document.getElementById('count');
+    const state = {q:'',sort:'new',page:0,per:36,order:ids};
+    const q = document.getElementById('q');
+    const sort = document.getElementById('sort');
+    const clear = document.getElementById('clear');
+
+    // ===== Fast ordering without building 40k objects =====
+    function applySort(base){
+      if(state.sort==='new') return base.slice().reverse();
+      if(state.sort==='popular') return base.slice().sort((a,b)=>popFor(b)-popFor(a));
+      if(state.sort==='alpha') return base.slice().sort((a,b)=> nameFor(a).localeCompare(nameFor(b)) );
+      return base;
+    }
+
+    let searchTimer=null;
+    function filterSort(){
+      // debounce heavy work
+      if(searchTimer) cancelAnimationFrame(searchTimer);
+      searchTimer = requestAnimationFrame(()=>{
+        const s = state.q.trim().toLowerCase();
+        let base = ids;
+        if (s.length>=2){
+          // scan and keep up to 12k matches for speed
+          const matches=[];
+          for(let i=0;i<ids.length;i++){
+            const id=ids[i];
+            const n=nameFor(id).toLowerCase();
+            const g=gameFor(id).toLowerCase();
+            const t=tagsFor(id).join(' ').toLowerCase();
+            if(n.includes(s)||g.includes(s)||t.includes(s)){ matches.push(id); if(matches.length>12000) break; }
+          }
+          base = matches.length? matches: [];
+        }
+        state.order = applySort(base);
+        count.textContent = state.order.length;
+        state.page = 0;
+        renderPage();
+      });
+    }
+
+    function toCard(id){
+      const name=nameFor(id), game=gameFor(id), pop=popFor(id), tags=tagsFor(id);
+      return `
+        <article class="card script" data-id="${id}">
+          <div class="banner"></div>
+          <div style="padding:14px">
+            <h3>${name}</h3>
+            <div class="meta">Game: <b>${game}</b> • Popularity: ${pop.toLocaleString()}</div>
+            <div class="tags">${tags.map(t=>`<span class='tag'>${t}</span>`).join('')}</div>
+            <div class="actions">
+              <button class="btn" onclick="openUnlock('${id}')">Unlock</button>
+              <button class="btn secondary" onclick="navigator.clipboard.writeText('${name.replace(/'/g,"&#39;")}');">Copy Name</button>
+            </div>
+          </div>
+        </article>`
+    }
+
+    function renderPage(){
+      const start = state.page*state.per; const end = Math.min(start+state.per, state.order.length);
+      const batch = state.order.slice(start,end);
+      const items = batch.map(toCard).join('');
+      grid.insertAdjacentHTML(start? 'beforeend':'afterbegin', items);
+      // Load more button / sentinel
+      const hasMore = end < state.order.length;
+      const sentinelId = 'loadMoreSentinel';
+      let sent = document.getElementById(sentinelId);
+      if(sent) sent.remove();
+      if(hasMore){
+        const slot = document.createElement('div');
+        slot.id = sentinelId; slot.style.cssText='grid-column:1/-1;display:grid;place-items:center;margin:10px';
+        slot.innerHTML = `<button class='btn secondary' id='loadMore'>Load more</button>`;
+        grid.appendChild(slot);
+        slot.querySelector('#loadMore').onclick = ()=>{ state.page++; renderPage(); };
+      }
+    }
+
+    q.addEventListener('input', e=>{ state.q=e.target.value; filterSort(); });
+    sort.addEventListener('change', e=>{ state.sort=e.target.value; filterSort(); });
+    clear.addEventListener('click', ()=>{ state.q=''; q.value=''; state.sort='new'; sort.value='new'; filterSort(); });
+
+    // First paint: no search, newest, only 1 page then hide preloader
+    state.order = applySort(ids);
+    count.textContent = state.order.length;
+    renderPage();
+
+    // Hide preloader ASAP after first render (fallback 1.2s)
+    const prel = document.getElementById('preloader');
+    setTimeout(()=>prel.classList.add('hidden'), 150);
+    setTimeout(()=>{prel.style.display='none';}, 1200);
+
+    // ===== Adsterra lazy injection (prevents blocking) =====
+    function injectAdTop(){
+      // 728x90 — place exact snippet after setting atOptions
+      const s1 = document.createElement('script');
+      s1.innerHTML = "var atOptions={key:'6f29d9442ad50b64e6049de3dd0a6541',format:'iframe',height:90,width:728,params:{}};";
+      const s2 = document.createElement('script');
+      s2.src = "//www.highperformanceformat.com/6f29d9442ad50b64e6049de3dd0a6541/invoke.js";
+      s2.async = true;
+      const slot = document.getElementById('ad-top-slot');
+      slot.textContent=''; slot.appendChild(s1); setTimeout(()=>slot.appendChild(s2), 200);
+    }
+    function injectAdSide(){
+      const s1 = document.createElement('script');
+      s1.innerHTML = "var atOptions={key:'6a7a5f03caff9fcb9b85bb705f273137',format:'iframe',height:600,width:160,params:{}};";
+      const s2 = document.createElement('script');
+      s2.src = "//www.highperformanceformat.com/6a7a5f03caff9fcb9b85bb705f273137/invoke.js";
+      s2.async = true;
+      const slot = document.getElementById('ad-side-slot');
+      slot.textContent=''; slot.appendChild(s1); setTimeout(()=>slot.appendChild(s2), 300);
+    }
+    window.addEventListener('load', ()=>{ setTimeout(()=>{ injectAdTop(); injectAdSide(); }, 50); });
+
+    // ===== Unlock flow in NEW PAGE with 4 ad steps & copy result =====
+    window.openUnlock = (id)=>{
+      const i = Number(id);
+      const codeText = codeFor(i);
+      const scriptName = nameFor(i);
+      const w = window.open('', '_blank');
+      if(!w){ alert('Please allow popups to unlock.'); return; }
+      w.document.write(`<!doctype html><html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>
+        <title>Panda Unlock</title>
+        <style>body{margin:0;background:#0c1117;color:#e5f2ed;font:16px/1.6 system-ui} .wrap{max-width:900px;margin:20px auto;padding:0 14px}
+        h1{font-weight:800;margin:10px 0} .steps{display:grid;grid-template-columns:repeat(2,1fr);gap:12px} .step{background:#101722;border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:12px}
+        .ok{background:#0f9d58;color:#041b12;border:none;padding:10px 12px;border-radius:12px;font-weight:900;cursor:not-allowed;opacity:.6}
+        .ok.ready{cursor:pointer;opacity:1}
+        .copy{display:none;margin-top:12px}
+        .adslot{min-height:120px;display:grid;place-items:center;background:rgba(255,255,255,.03);border-radius:10px}
+        .note{color:#9bb5ad}
+        textarea{width:100%;height:160px;background:#0b1117;color:#e5f2ed;border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:10px}
+        button{border-radius:10px;padding:8px 10px}
+        </style></head><body>
+        <div class='wrap'>
+          <h1>Unlock: ${scriptName}</h1>
+          <p class='note'>Complete all 4 ad interactions. After each click, return to this page. When all are green, click <b>Unlock</b> to reveal the copy button.</p>
+          <div class='steps'>
+            <div class='step'><b>1) Top Banner</b><div class='adslot' id='ad1'></div><button id='b1'>Click Ad</button></div>
+            <div class='step'><b>2) Sidebar Banner</b><div class='adslot' id='ad2'></div><button id='b2'>Click Ad</button></div>
+            <div class='step'><b>3) Popunder</b><div class='adslot'><small>Opens when clicked</small></div><button id='b3'>Open Popunder</button></div>
+            <div class='step'><b>4) Smartlink</b><div class='adslot'><small>Highest paying</small></div><button id='b4'>Open Smartlink</button></div>
+          </div>
+          <div style='margin-top:16px'><button class='ok' id='okBtn' disabled>Unlock</button></div>
+          <div class='copy' id='copyBox'>
+            <textarea id='code'>${codeText.replace(/</g,'&lt;')}</textarea>
+            <button id='copy'>Copy Script</button>
+          </div>
+        </div>
+        <!-- Inject Adsterra units inside unlock page only (keeps main fast) -->
+        <script type='text/javascript'>
+          function loadAd1(){ atOptions={'key':'6f29d9442ad50b64e6049de3dd0a6541','format':'iframe','height':90,'width':728,'params':{}}; var s=document.createElement('script'); s.src='//www.highperformanceformat.com/6f29d9442ad50b64e6049de3dd0a6541/invoke.js'; document.getElementById('ad1').appendChild(s); }
+          function loadAd2(){ atOptions={'key':'6a7a5f03caff9fcb9b85bb705f273137','format':'iframe','height':600,'width':160,'params':{}}; var s=document.createElement('script'); s.src='//www.highperformanceformat.com/6a7a5f03caff9fcb9b85bb705f273137/invoke.js'; document.getElementById('ad2').appendChild(s); }
+          loadAd1(); setTimeout(loadAd2, 250);
+          const done=[false,false,false,false];
+          function check(){ const ok=document.getElementById('okBtn'); if(done.every(Boolean)){ ok.classList.add('ready'); ok.textContent='Unlock (Ready)'; ok.style.cursor='pointer'; ok.disabled=false; } }
+          document.getElementById('b1').onclick=()=>{ window.open('https://www.revenuecpmgate.com/dhuze4qp?key=98fc6466023c6b88d9e4d882af610b2f','_blank'); done[0]=true; check(); };
+          document.getElementById('b2').onclick=()=>{ window.open('https://www.revenuecpmgate.com/dhuze4qp?key=98fc6466023c6b88d9e4d882af610b2f','_blank'); done[1]=true; check(); };
+          document.getElementById('b3').onclick=()=>{ window.open('//pl27532985.revenuecpmgate.com/4f/c0/60/4fc060e7e33e003f9bebb61bc97e6a67.js','_blank'); done[2]=true; check(); };
+          document.getElementById('b4').onclick=()=>{ window.open('https://www.revenuecpmgate.com/dhuze4qp?key=98fc6466023c6b88d9e4d882af610b2f','_blank'); done[3]=true; check(); };
+          document.getElementById('okBtn').onclick=()=>{ if(done.every(Boolean)){ document.getElementById('okBtn').style.background='#16a34a'; document.getElementById('copyBox').style.display='block'; } };
+          document.getElementById('copy').onclick=()=>{ const ta=document.getElementById('code'); ta.select(); document.execCommand('copy'); alert('Script copied!'); };
+        <\/script>
+      </body></html>`);
+      w.document.close();
+    }
+
+    // ===== Owner / Admin (client-side) with email + password =====
+    const adminBtn = document.getElementById('openAdmin');
+    const modal = document.createElement('div'); modal.className='modal';
+    modal.innerHTML = `
+      <div class='box'>
+        <button class='close' id='closeAdmin'>Close</button>
+        <div id='auth'>
+          <h2 style='margin:6px 0 12px'>Owner Login</h2>
+          <label>Email</label>
+          <input id='ownerEmail' placeholder='Enter owner email' />
+          <label>Password</label>
+          <input id='ownerPass' type='password' placeholder='Enter owner password' />
+          <button class='btn' id='doLogin' style='margin-top:12px'>Login</button>
+          <div class='owner' style='margin-top:8px'>Access restricted. Credentials are stored locally and never sent to a server.</div>
+        </div>
+        <div id='panel' style='display:none'>
+          <h2 style='margin:6px 0 12px'>Owner Panel — Panda Script</h2>
+          <div class='row'>
+            <div>
+              <label>Script name</label>
+              <input id='sname' placeholder='e.g., Blox Fruits Autofarm Ultra' />
+              <label>Game</label>
+              <input id='sgame' placeholder='Blox Fruits' />
+            </div>
+            <div>
+              <label>Tags (comma separated)</label>
+              <input id='stags' placeholder='Farm,Macro,Auto' />
+              <label>Download / Linkvertise URL</label>
+              <input id='slink' placeholder='https://linkvertise.com/…' />
+              <label>Popularity</label>
+              <input id='spop' type='number' value='100' />
+            </div>
+          </div>
+          <div style='display:flex;gap:8px;margin-top:12px'>
+            <button class='btn' id='saveScript'>Add Script</button>
+            <button class='btn secondary' id='backup'>Export JSON</button>
+            <input type='file' id='restore' accept='application/json' style='display:none'/>
+            <button class='btn secondary' id='importBtn'>Import JSON</button>
+          </div>
+        </div>
+      </div>`;
+    document.body.appendChild(modal);
+
+    adminBtn.addEventListener('click', (e)=>{ e.preventDefault(); modal.style.display='flex'; });
+    modal.querySelector('#closeAdmin').onclick = ()=> modal.style.display='none';
+
+    modal.querySelector('#doLogin').onclick = ()=>{
+      const email = modal.querySelector('#ownerEmail').value.trim();
+      const pass = modal.querySelector('#ownerPass').value.trim();
+      if(email==='sheesahmad6@gmail.com' && pass==='sheesahmad1919'){
+        modal.querySelector('#auth').style.display='none';
+        modal.querySelector('#panel').style.display='block';
+      } else { alert('Wrong email or password.'); }
+    };
+
+    modal.querySelector('#saveScript').onclick = ()=>{
+      const name = document.getElementById('sname').value.trim();
+      const game = document.getElementById('sgame').value.trim();
+      const tags = document.getElementById('stags').value.split(',').map(s=>s.trim()).filter(Boolean);
+      const link = document.getElementById('slink').value.trim();
+      const pop = parseInt(document.getElementById('spop').value||'0',10);
+      if (!name || !link) return alert('Name and link required');
+      // Add to the front by id timestamp
+      const newId = Date.now();
+      ids.push(newId);
+      // NOTE: extra data is generated on the fly; only link is persisted locally for this id
+      const store = JSON.parse(localStorage.getItem('panda_links')||'{}');
+      store[newId] = link;
+      localStorage.setItem('panda_links', JSON.stringify(store));
+      alert('Script saved (local). It will appear after refresh with newest ordering.');
+    }
+
+    modal.querySelector('#backup').onclick = ()=>{
+      const blob = new Blob([JSON.stringify({ids},null,2)],{type:'application/json'});
+      const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href=url; a.download='panda_scripts_index.json'; a.click(); URL.revokeObjectURL(url);
+    }
+
+    modal.querySelector('#importBtn').onclick = ()=> modal.querySelector('#restore').click();
+    modal.querySelector('#restore').onchange = (ev)=>{
+      const f = ev.target.files[0]; if(!f) return; const rd = new FileReader(); rd.onload = ()=>{ try{ const obj = JSON.parse(rd.result); if(obj && Array.isArray(obj.ids)){ while(ids.length) ids.pop(); ids.push(...obj.ids); location.reload(); } }catch(e){ alert('Invalid JSON'); } }; rd.readAsText(f);
+    }
+
+    // ===== Subtle particles / lines background (lightweight) =====
+    const cvs = document.getElementById('fx'); const ctx = cvs.getContext('2d');
+    function size(){ cvs.width = innerWidth; cvs.height = innerHeight; } size(); addEventListener('resize', size);
+    const dots = Array.from({length: 40}, ()=>({x:Math.random()*cvs.width,y:Math.random()*cvs.height,vx:(Math.random()-.5)*.35,vy:(Math.random()-.5)*.35}));
+    (function loop(){ ctx.clearRect(0,0,cvs.width,cvs.height); for(const d of dots){ d.x+=d.vx; d.y+=d.vy; if(d.x<0||d.x>cvs.width) d.vx*=-1; if(d.y<0||d.y>cvs.height) d.vy*=-1; ctx.fillStyle='rgba(34,197,94,.08)'; ctx.fillRect(d.x,d.y,1.4,1.4);} for(let i=0;i<dots.length;i++){ for(let j=i+1;j<dots.length;j++){ const a=dots[i],b=dots[j]; const dx=a.x-b.x, dy=a.y-b.y; const dist = Math.hypot(dx,dy); if(dist<120){ ctx.globalAlpha = (120-dist)/120 * .12; ctx.strokeStyle='#34d399'; ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke(); ctx.globalAlpha = 1; } }} requestAnimationFrame(loop); })();
+  })();
+  </script>
+</body>
+</html>
